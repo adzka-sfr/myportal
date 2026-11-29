@@ -48,7 +48,7 @@
                             </td>
                             <td><strong>{{ $payment->occupant_name }}</strong><br><small class="hn-empty-text">Kamar {{ $payment->room_number ?? '—' }} · dicatat {{ $payment->created_at->format('d M Y H:i') }}</small></td>
                             <td>{{ $payment->periodLabel() }}<br><small class="hn-empty-text">{{ $payment->period_start->format('d M Y') }} → {{ $payment->period_end->format('d M Y') }}</small></td>
-                            <td style="white-space:nowrap">Rp {{ number_format($payment->amount, 0, ',', '.') }}</td>
+                            <td style="white-space:nowrap">Rp {{ number_format($payment->amount, 0, ',', '.') }}@if($payment->discount > 0)<br><small class="hn-empty-text">Potongan Rp {{ number_format($payment->discount, 0, ',', '.') }}</small>@endif</td>
                             <td>
                                 @if($payment->status === 'matched')
                                     <span class="hn-act act-payment_matched">Match</span><br><small class="hn-empty-text">{{ $payment->matched_at?->format('d M Y H:i') }}@if($payment->matched_by_name) · {{ $payment->matched_by_name }}@endif</small>
@@ -58,13 +58,13 @@
                             </td>
                             <td class="align-right">
                                 @if($payment->status === 'pending')
-                                    <form method="POST" action="{{ route('apps.hunian.payments.match', $payment) }}" class="hn-match-form" onsubmit="return confirm('Bukti sudah sesuai dengan catatan? Nominal Rp ' + this.amount.value + ' akan dihitung sebagai pemasukan.')">
+                                    <form method="POST" action="{{ route('apps.hunian.payments.match', $payment) }}" class="hn-match-form" data-confirm="Bukti sudah sesuai dengan catatan? Nominal Rp {amount} akan dihitung sebagai pemasukan.">
                                         @csrf @method('PATCH')
-                                        <input type="number" name="amount" min="0" step="500" value="{{ $payment->amount }}" required aria-label="Nominal sesuai bukti">
+                                        <input type="number" name="amount" min="0" step="1" value="{{ $payment->amount }}" required aria-label="Nominal sesuai bukti">
                                         <button class="button button-primary button-small" type="submit">Match</button>
                                     </form>
                                 @elseif($payment->proof_path)
-                                    <form method="POST" action="{{ route('apps.hunian.payments.proof.destroy', $payment) }}" onsubmit="return confirm('Hapus gambar bukti ini? Gambar tidak dapat dikembalikan.')">
+                                    <form method="POST" action="{{ route('apps.hunian.payments.proof.destroy', $payment) }}" data-confirm="Hapus gambar bukti ini? Gambar tidak dapat dikembalikan.">
                                         @csrf @method('DELETE')
                                         <button class="text-button danger-text" type="submit">Hapus gambar</button>
                                     </form>

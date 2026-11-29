@@ -8,10 +8,13 @@
                 @endforeach
             </select>
         </label>
-        <label data-qty>Jumlah <span data-unit>bulan</span><input type="number" name="period_qty" min="1" max="365" value="{{ old('period_qty', 1) }}"></label>
+        <label data-qty><span>Jumlah <span data-unit>bulan</span></span><input type="number" name="period_qty" min="1" max="365" value="{{ old('period_qty', 1) }}"></label>
         <label data-end hidden>Tanggal keluar<input type="date" name="period_end" value="{{ old('period_end') }}"></label>
-        <label class="span-2">Nominal dibayar (Rp)<input type="number" name="amount" min="0" step="500" value="{{ old('amount') }}"><span class="hn-hint" data-amount-hint></span></label>
+        <label class="span-2"><span>Potongan (Rp) <span class="hn-optional">opsional</span></span><input type="number" name="discount" min="0" step="1" value="{{ old('discount') }}"></label>
+        <div class="span-2 hn-total">
+            <div data-total hidden></div>
+            <p class="hn-preview" data-preview></p>
+        </div>
         <label class="span-2">Bukti pembayaran (opsional)<input type="file" name="proof" accept="image/jpeg,image/png,image/webp"><span class="hn-hint">JPG, PNG, atau WebP, maksimal 4 MB.</span></label>
     </div>
-    <p class="hn-preview" data-preview></p>
 </fieldset>

@@ -32,7 +32,7 @@
             </label>
             <label>Tanggal masuk<input type="date" name="check_in_date" value="{{ old('check_in_date') }}"></label>
             <label data-edit-only>Sewa terbayar sampai<input type="date" name="paid_until" value="{{ old('paid_until') }}"></label>
-            <label class="span-2">Harga sewa / bulan (Rp)<input type="number" name="rent_price" min="0" step="1000" value="{{ old('rent_price') }}"><span class="hn-hint">Default mengikuti harga di master kamar. Dipakai untuk nominal otomatis periode bulanan/tahunan.</span></label>
+            <label class="span-2">Harga sewa / bulan (Rp)<input type="number" name="rent_price" min="0" step="1000" value="{{ old('rent_price') }}"><span class="hn-hint">Check-in/booking mengikuti harga di master kamar. Dipakai untuk menghitung tagihan.</span></label>
             @include('portal.kelola_hunian._period', ['start' => 'check_in_date'])
             <label class="span-2">Catatan<textarea name="notes" rows="2" maxlength="500">{{ old('notes') }}</textarea></label>
         </div>
@@ -54,6 +54,7 @@
         @endif
         <p class="hn-hint" id="pay-info"></p>
         <div class="form-grid">
+            <label class="span-2">Harga sewa / bulan<input type="text" id="pay-rent" readonly></label>
             <label class="span-2">Mulai dari tanggal<input type="date" name="period_start" required value="{{ old('period_start') }}"></label>
             @include('portal.kelola_hunian._period', ['start' => 'period_start'])
         </div>
@@ -61,6 +62,17 @@
         <div class="hn-dialog-actions">
             <button class="button button-quiet" type="button" data-close-dialog>Batal</button>
             <button class="button button-primary" type="submit">Catat pembayaran <span aria-hidden="true">→</span></button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="hn-dialog" id="log-dialog">
+    <form method="dialog">
+        <div><div class="eyebrow">Log pembayaran</div><h2 id="log-title">Log pembayaran</h2></div>
+        <p class="hn-hint" id="log-info"></p>
+        <div class="hn-log-body" id="log-body"></div>
+        <div class="hn-dialog-actions">
+            <button class="button button-quiet" type="button" data-close-dialog>Tutup</button>
         </div>
     </form>
 </dialog>

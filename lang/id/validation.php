@@ -64,7 +64,9 @@ return [
     'attributes' => [
         'name' => 'nama',
         'email' => 'email',
+        'username' => 'username',
         'password' => 'kata sandi',
+        'pin' => 'PIN',
         'nik' => 'NIK',
         'phone' => 'nomor telepon',
         'subject' => 'judul',

@@ -70,7 +70,7 @@ class HunianMasterController extends Controller
         $facility = HunianFacility::create($data);
         HunianLog::record('facility_created', "Fasilitas \"{$facility->name}\" dibuat.");
 
-        return redirect()->route('apps.hunian.master')->with('status', 'Fasilitas ditambahkan.');
+        return redirect()->route('apps.hunian.master')->with('status', 'Fasilitas ditambahkan.')->with('reopen', 'facilities');
     }
 
     public function updateFacility(Request $request, HunianFacility $facility): RedirectResponse
@@ -80,7 +80,7 @@ class HunianMasterController extends Controller
         $facility->update($data);
         HunianLog::record('facility_updated', "Fasilitas \"{$old}\" diubah menjadi \"{$facility->name}\".");
 
-        return redirect()->route('apps.hunian.master')->with('status', 'Fasilitas diperbarui.');
+        return redirect()->route('apps.hunian.master')->with('status', 'Fasilitas diperbarui.')->with('reopen', 'facilities');
     }
 
     public function destroyFacility(HunianFacility $facility): RedirectResponse
@@ -88,7 +88,7 @@ class HunianMasterController extends Controller
         $facility->delete();
         HunianLog::record('facility_deleted', "Fasilitas \"{$facility->name}\" dihapus.");
 
-        return redirect()->route('apps.hunian.master')->with('status', 'Fasilitas dihapus.');
+        return redirect()->route('apps.hunian.master')->with('status', 'Fasilitas dihapus.')->with('reopen', 'facilities');
     }
 
     private function validatedRoom(Request $request, ?HunianRoom $room = null): array

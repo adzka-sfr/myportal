@@ -18,9 +18,21 @@ class HunianPayment extends Model
     private const UNITS = ['daily' => 'hari', 'weekly' => 'minggu', 'monthly' => 'bulan', 'yearly' => 'tahun'];
 
     protected $fillable = [
-        'occupancy_id', 'room_id', 'room_number', 'occupant_name', 'period_type', 'period_qty',
-        'period_start', 'period_end', 'amount', 'proof_path', 'proof_deleted_at', 'status',
-        'matched_at', 'matched_by_name',
+        'occupancy_id',
+        'room_id',
+        'room_number',
+        'occupant_name',
+        'period_type',
+        'period_qty',
+        'period_start',
+        'period_end',
+        'amount',
+        'discount',
+        'proof_path',
+        'proof_deleted_at',
+        'status',
+        'matched_at',
+        'matched_by_name',
     ];
 
     protected function casts(): array
@@ -29,6 +41,7 @@ class HunianPayment extends Model
             'period_start' => 'date',
             'period_end' => 'date',
             'amount' => 'integer',
+            'discount' => 'integer',
             'proof_deleted_at' => 'datetime',
             'matched_at' => 'datetime',
         ];
@@ -48,13 +61,15 @@ class HunianPayment extends Model
         };
     }
 
-    /** Nominal otomatis hanya untuk bulanan/tahunan (dari harga sewa bulanan); selain itu null. */
-    public static function defaultAmount(string $type, ?int $qty, int $monthlyRent): ?int
+    /** Tagihan dari harga sewa bulanan; harian/mingguan/custom dihitung prorata harga ÷ 30 hari. */
+    public static function defaultAmount(string $type, ?int $qty, int $monthlyRent, int $days = 0): int
     {
         return match ($type) {
             'monthly' => $monthlyRent * $qty,
             'yearly' => $monthlyRent * 12 * $qty,
-            default => null,
+            'weekly' => (int) round($monthlyRent * 7 * $qty / 30),
+            'daily' => (int) round($monthlyRent * $qty / 30),
+            default => (int) round($monthlyRent * $days / 30),
         };
     }
 
@@ -62,6 +77,6 @@ class HunianPayment extends Model
     {
         return $this->period_type === 'custom'
             ? 'Custom'
-            : self::PERIODS[$this->period_type].' · '.$this->period_qty.' '.self::UNITS[$this->period_type];
+            : self::PERIODS[$this->period_type] . ' · ' . $this->period_qty . ' ' . self::UNITS[$this->period_type];
     }
 }

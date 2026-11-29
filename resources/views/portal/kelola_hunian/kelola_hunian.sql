@@ -107,6 +107,7 @@ CREATE TABLE IF NOT EXISTS `hunian_payments` (
     `period_start`     DATE NOT NULL,
     `period_end`       DATE NOT NULL COMMENT 'Terbayar sampai tanggal ini',
     `amount`           BIGINT UNSIGNED NOT NULL DEFAULT 0,
+    `discount`         BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Diskon (Rp) yang diberikan; hanya catatan, amount sudah nominal akhir',
     `proof_path`       VARCHAR(255) NULL,
     `proof_deleted_at` TIMESTAMP NULL DEFAULT NULL,
     `status`           ENUM('pending','matched') NOT NULL DEFAULT 'pending',

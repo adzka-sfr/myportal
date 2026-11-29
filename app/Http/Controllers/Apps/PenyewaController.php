@@ -49,7 +49,7 @@ class PenyewaController extends Controller
 
         return view('portal.penyewa_hunian.profile', [
             'tenant' => $tenant,
-            'email' => $request->user()->email,
+            'username' => $request->user()->username,
             'stays' => $tenant->occupancies()->with('room:id,room_number,floor')->orderByRaw("FIELD(status, 'active', 'reserved', 'ended')")->latest('id')->get(),
         ]);
     }
@@ -58,7 +58,7 @@ class PenyewaController extends Controller
     {
         $data = $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', 'different:current_password', Password::min(12)],
+            'password' => ['required', 'confirmed', 'different:current_password', Password::min(8)],
         ], [], ['current_password' => 'kata sandi saat ini', 'password' => 'kata sandi baru']);
 
         $request->user()->update(['password' => $data['password']]);

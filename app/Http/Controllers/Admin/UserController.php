@@ -31,8 +31,10 @@ class UserController extends Controller
         DB::transaction(function () use ($data): void {
             $user = User::create([
                 'name' => $data['name'],
-                'email' => $data['email'],
+                'username' => $data['username'],
+                'email' => $data['email'] ?? null,
                 'password' => $data['password'],
+                'pin' => $data['pin'] ?? null,
                 'is_superadmin' => $data['is_superadmin'],
                 'is_active' => $data['is_active'],
             ]);
@@ -66,12 +68,16 @@ class UserController extends Controller
         DB::transaction(function () use ($data, $user): void {
             $user->fill([
                 'name' => $data['name'],
-                'email' => $data['email'],
+                'username' => $data['username'],
+                'email' => $data['email'] ?? null,
                 'is_superadmin' => $data['is_superadmin'],
                 'is_active' => $data['is_active'],
             ]);
             if (! empty($data['password'])) {
                 $user->password = $data['password'];
+            }
+            if (($data['pin'] ?? null) !== null) {
+                $user->pin = $data['pin'];
             }
             $user->save();
             $this->syncPermissions($user, $data);
@@ -97,7 +103,7 @@ class UserController extends Controller
 
     private function validated(Request $request, bool $creating, ?User $user = null): array
     {
-        $passwordRules = $creating ? ['required', 'string', 'min:12', 'confirmed'] : ['nullable', 'string', 'min:12', 'confirmed'];
+        $passwordRules = $creating ? ['required', 'string', 'min:8', 'confirmed'] : ['nullable', 'string', 'min:8', 'confirmed'];
         $apps = array_filter(config('portal.applications'), fn(array $app) => ! ($app['superadmin_only'] ?? false) && ! ($app['resident_only'] ?? false));
         $featureRules = [];
         foreach ($apps as $app => $definition) {
@@ -108,8 +114,10 @@ class UserController extends Controller
 
         return $request->validate(array_merge([
             'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($user?->id)],
+            'username' => ['required', 'string', 'min:3', 'max:60', 'regex:/^[A-Za-z0-9._-]+$/', Rule::unique('users', 'username')->ignore($user?->id)],
+            'email' => ['nullable', 'email', 'max:190', Rule::unique('users', 'email')->ignore($user?->id)],
             'password' => $passwordRules,
+            'pin' => ['nullable', 'digits:4'],
             'is_superadmin' => ['sometimes', 'boolean'],
             'is_active' => ['sometimes', 'boolean'],
             'applications' => ['sometimes', 'array'],

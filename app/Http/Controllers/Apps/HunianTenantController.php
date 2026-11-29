@@ -28,7 +28,7 @@ class HunianTenantController extends Controller
         ]);
 
         $tenants = HunianTenant::query()
-            ->with(['activeOccupancy.room', 'reservation.room', 'user:id,email'])
+            ->with(['activeOccupancy.room', 'reservation.room', 'user:id,username,email'])
             ->when($filters['q'] ?? null, function ($query, $term) {
                 $like = '%' . addcslashes($term, '%_\\') . '%';
                 $query->where(fn($q) => $q->where('full_name', 'like', $like)->orWhere('nik', 'like', $like)->orWhere('phone', 'like', $like));
@@ -157,20 +157,29 @@ class HunianTenantController extends Controller
             'ktp_address' => ['required', 'string', 'max:500'],
             'ktp_photo' => [$tenant?->ktp_photo_path ? 'nullable' : 'required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'is_active' => ['sometimes', 'boolean'],
+            'username' => [
+                Rule::requiredIf(fn() => ! $hasAccount && ($request->filled('email') || $request->filled('password') || $request->filled('pin'))),
+                'nullable',
+                'string',
+                'min:3',
+                'max:60',
+                'regex:/^[A-Za-z0-9._-]+$/',
+                Rule::unique('users', 'username')->ignore($tenant?->user_id),
+            ],
             'email' => [
-                Rule::requiredIf(fn() => ! $hasAccount && $request->filled('password')),
                 'nullable',
                 'email',
                 'max:190',
                 Rule::unique('users', 'email')->ignore($tenant?->user_id),
             ],
             'password' => [
-                Rule::requiredIf(fn() => ! $hasAccount && $request->filled('email')),
+                Rule::requiredIf(fn() => ! $hasAccount && ($request->filled('username') || $request->filled('email') || $request->filled('pin'))),
                 'nullable',
                 'string',
-                'min:12',
+                'min:8',
                 'max:100',
             ],
+            'pin' => ['nullable', 'digits:4'],
             '_dialog' => ['nullable', 'string'],
             '_edit_id' => ['nullable', 'integer'],
         ], [
@@ -196,25 +205,33 @@ class HunianTenantController extends Controller
         if ($user) {
             $user->name = $data['full_name'];
             $user->is_active = $data['is_active'];
+            if (! empty($data['username'])) {
+                $user->username = $data['username'];
+            }
             if (! empty($data['email'])) {
                 $user->email = $data['email'];
             }
             if (! empty($data['password'])) {
                 $user->password = $data['password'];
             }
+            if (($data['pin'] ?? null) !== null) {
+                $user->pin = $data['pin'];
+            }
             $user->save();
 
             return $user;
         }
 
-        if (empty($data['email'])) {
+        if (empty($data['username'])) {
             return null;
         }
 
         return User::create([
             'name' => $data['full_name'],
-            'email' => $data['email'],
+            'username' => $data['username'],
+            'email' => $data['email'] ?? null,
             'password' => $data['password'],
+            'pin' => $data['pin'] ?? null,
             'is_superadmin' => false,
             'is_active' => $data['is_active'],
         ]);

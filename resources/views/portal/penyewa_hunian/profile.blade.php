@@ -25,7 +25,7 @@
                 <dt>NIK</dt><dd>{{ $tenant->maskedNik() }}</dd>
                 <dt>No. telepon</dt><dd>{{ $tenant->phone }}</dd>
                 <dt>Alamat KTP</dt><dd>{{ $tenant->ktp_address }}</dd>
-                <dt>Email login</dt><dd>{{ $email }}</dd>
+                <dt>Username login</dt><dd>{{ $username }}</dd>
             </dl>
         </section>
 
@@ -54,12 +54,12 @@
 
     <aside class="hn-panel">
         <h2>Ubah kata sandi</h2>
-        <p>Minimal 12 karakter.</p>
+        <p>Minimal 8 karakter.</p>
         <form method="POST" action="{{ route('apps.penyewa.password') }}" style="display:flex;flex-direction:column;gap:12px">
             @csrf @method('PUT')
             <label class="hn-field">Kata sandi saat ini<input type="password" name="current_password" required autocomplete="current-password"></label>
-            <label class="hn-field">Kata sandi baru<input type="password" name="password" required minlength="12" autocomplete="new-password"></label>
-            <label class="hn-field">Ulangi kata sandi baru<input type="password" name="password_confirmation" required minlength="12" autocomplete="new-password"></label>
+            <label class="hn-field">Kata sandi baru<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+            <label class="hn-field">Ulangi kata sandi baru<input type="password" name="password_confirmation" required minlength="8" autocomplete="new-password"></label>
             <button class="button button-primary" type="submit">Simpan kata sandi</button>
         </form>
     </aside>

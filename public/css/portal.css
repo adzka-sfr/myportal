@@ -13,5 +13,15 @@
 @keyframes loader-pulse{0%,100%{opacity:.45;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
 @media (prefers-reduced-motion:reduce){.page-loader-text{animation:none}}
 
+/* Shared form confirmation dialog */
+.confirm-dialog{width:min(440px,calc(100vw - 30px));border:1px solid var(--line);border-radius:16px;padding:0;background:var(--white);color:var(--ink);box-shadow:0 24px 70px rgba(59,38,22,.24)}
+.confirm-dialog::backdrop{background:rgba(35,20,16,.48);backdrop-filter:blur(2px)}
+.confirm-dialog-content{display:flex;flex-direction:column;gap:14px;padding:24px}
+.confirm-dialog h2{margin:0;font-size:1.15rem}
+.confirm-dialog p{margin:0;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere}
+.confirm-dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:4px}
+.confirm-dialog-actions button{min-width:88px}
+@media(max-width:480px){.confirm-dialog-content{padding:20px}.confirm-dialog-actions button{flex:1}}
+
 /* ATARA brand refinements */
 .brand{gap:11px;font-family:Manrope,'DM Sans',sans-serif;font-weight:700;letter-spacing:.22em}.brand-mark{border-radius:0;background:none}.brand span:last-child{color:var(--ink)}.topnav a:hover,.topnav a.active{border-bottom-color:var(--green)}.hero{background:linear-gradient(120deg,#f1e2d1 0%,#f7eee4 68%,#ead8c4 100%)}.hero-orbit{border-color:rgba(166,90,58,.22);color:var(--green)}.hero-orbit:before,.hero-orbit:after{border-color:rgba(166,90,58,.2)}.hero-orbit img{width:140px;height:auto}.admin-banner{background:#3a0b08}.page-loader-text{color:#3a0b08!important;letter-spacing:.22em;text-transform:uppercase}.page-loader-text span{color:#a65a3a!important}

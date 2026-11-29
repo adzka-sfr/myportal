@@ -34,6 +34,16 @@
         @endif
         @yield('content')
     </main>
+    <dialog class="confirm-dialog" id="form-confirm-dialog" aria-labelledby="form-confirm-title" aria-describedby="form-confirm-message">
+        <div class="confirm-dialog-content">
+            <h2 id="form-confirm-title">Konfirmasi tindakan</h2>
+            <p id="form-confirm-message"></p>
+            <div class="confirm-dialog-actions">
+                <button class="button button-quiet" type="button" id="form-confirm-cancel">Batal</button>
+                <button class="button button-primary" type="button" id="form-confirm-accept">Lanjutkan</button>
+            </div>
+        </div>
+    </dialog>
     <footer class="site-footer"><span>ATARA</span><span>Portal aplikasi pribadi</span></footer>
     <div class="page-loader" id="page-loader" aria-hidden="true"><div class="page-loader-text"><img src="{{ asset('branding/atara-mark.svg') }}" alt=""></div></div>
     <script>
@@ -42,6 +52,11 @@
             var SHOW_DELAY = 300;
             var timer = null;
             var submitting = false;
+            var confirmDialog = document.getElementById('form-confirm-dialog');
+            var confirmMessage = document.getElementById('form-confirm-message');
+            var pendingForm = null;
+            var pendingSubmitter = null;
+            var approvedForm = null;
             var show = function () {
                 clearTimeout(timer);
                 timer = setTimeout(function () {
@@ -65,9 +80,45 @@
                 if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
                 show();
             });
+            document.getElementById('form-confirm-cancel').addEventListener('click', function () {
+                confirmDialog.close();
+            });
+            document.getElementById('form-confirm-accept').addEventListener('click', function () {
+                var form = pendingForm;
+                var submitter = pendingSubmitter;
+                if (!form) { confirmDialog.close(); return; }
+                if (!form.reportValidity()) return;
+                pendingForm = null;
+                pendingSubmitter = null;
+                approvedForm = form;
+                confirmDialog.close();
+                if (submitter && submitter.form === form) form.requestSubmit(submitter);
+                else form.requestSubmit();
+            });
+            confirmDialog.addEventListener('close', function () {
+                pendingForm = null;
+                pendingSubmitter = null;
+            });
+            confirmDialog.addEventListener('click', function (e) {
+                if (e.target === confirmDialog) confirmDialog.close();
+            });
             document.addEventListener('submit', function (e) {
                 var form = e.target;
                 if (e.defaultPrevented) return;
+                if (form.matches('form[data-confirm]') && approvedForm !== form) {
+                    e.preventDefault();
+                    if (!confirmDialog.open) {
+                        pendingForm = form;
+                        pendingSubmitter = e.submitter;
+                        var message = form.dataset.confirm;
+                        var amount = form.elements.namedItem('amount');
+                        if (amount) message = message.replace(/\{amount\}/g, amount.value);
+                        confirmMessage.textContent = message;
+                        confirmDialog.showModal();
+                    }
+                    return;
+                }
+                if (approvedForm === form) approvedForm = null;
                 if (submitting) { e.preventDefault(); return; }
                 submitting = true;
                 show();

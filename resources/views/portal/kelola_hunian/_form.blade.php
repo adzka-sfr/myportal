@@ -19,10 +19,10 @@
         <fieldset>
             <legend>Fasilitas</legend>
             @if($facilities->isEmpty())
-                <span class="hn-hint">Belum ada master fasilitas. Tambahkan dulu di panel Fasilitas.</span>
+                <span class="hn-hint">Belum ada master fasilitas. Tambahkan dulu lewat tombol Kelola fasilitas.</span>
             @else
                 <div class="hn-checks">
-                    @foreach($facilities as $facility)
+                    @foreach($facilities->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE) as $facility)
                         <label><input type="checkbox" name="facilities[]" value="{{ $facility->id }}" @checked(in_array($facility->id, array_map('intval', old('facilities', []))))> {{ $facility->name }}</label>
                     @endforeach
                 </div>
@@ -32,8 +32,10 @@
         <label>Catatan<textarea name="notes" rows="2" maxlength="500">{{ old('notes') }}</textarea></label>
 
         <div class="hn-dialog-actions">
+            <button class="button button-quiet hn-delete-room" type="submit" form="room-delete-form" id="room-delete" hidden>Hapus kamar</button>
             <button class="button button-quiet" type="button" data-close-dialog>Batal</button>
             <button class="button button-primary" type="submit">Simpan <span aria-hidden="true">→</span></button>
         </div>
     </form>
+    <form method="POST" id="room-delete-form" action="" data-confirm="" hidden>@csrf @method('DELETE')</form>
 </dialog>

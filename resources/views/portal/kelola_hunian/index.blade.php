@@ -65,14 +65,15 @@
                                     <span class="hn-number">{{ $room->room_number }}</span>
                                     @if($room->room_type)<span class="hn-type">{{ $room->room_type }}</span>@endif
                                 </div>
-                                <span class="hn-badge">{{ $statuses[$state] }}</span>
+                                <span class="hn-badge">{{ $state === 'occupied' && $days !== null ? ($days < 0 ? 'Terlambat ' . abs($days) : $days) . ' Hari' : $statuses[$state] }}</span>
                             </div>
 
                             <div class="hn-occupant">
                                 @if($occ)
                                     <strong>{{ $occ->occupant_name }}</strong>
                                     @if($occ->occupant_phone)<small>{{ $occ->occupant_phone }}</small>@endif
-                                    @if($occ->check_in_date)<small>{{ $occ->status === 'reserved' ? 'Rencana masuk' : 'Masuk' }} {{ $occ->check_in_date->format('d M Y') }}</small>@endif
+                                    @if($occ->check_in_date)<small>{{ $occ->status === 'reserved' ? 'Rencana masuk' : 'Masuk' }} : {{ $occ->check_in_date->format('d M Y') }}</small>@endif
+                                    @if($occ->status === 'active' && $occ->paid_until)<small>Terbayar : {{ $occ->paid_until->format('d M Y') }}</small>@endif
                                 @elseif($state === 'maintenance')
                                     <strong>Sedang diperbaiki</strong>
                                     <small>{{ $room->openMaintenance->reason }} · sejak {{ $room->openMaintenance->started_at->format('d M Y') }}</small>
@@ -81,22 +82,13 @@
                                 @endif
                             </div>
 
-                            @if($pay)
-                                <span class="hn-pay {{ $pay }}">
-                                    @if($days < 0) Terlambat {{ abs($days) }} hari
-                                    @elseif($days === 0) Jatuh tempo hari ini
-                                    @else Terbayar sampai {{ $room->activeOccupancy->paid_until->format('d M Y') }} ({{ $days }} hari lagi)
-                                    @endif
-                                </span>
-                            @endif
-
                             @if($room->facilities->isNotEmpty())
-                                <div class="hn-tags">@foreach($room->facilities as $facility)<span>{{ $facility->name }}</span>@endforeach</div>
+                                <ul class="hn-facilities">@foreach($room->facilities->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE) as $facility)<li>{{ $facility->name }}</li>@endforeach</ul>
                             @endif
-
-                            <div class="hn-price">Rp {{ number_format($occ?->rent_price ?? $room->monthly_price, 0, ',', '.') }} <small>/ bulan</small></div>
 
                             @if($occ?->notes)<div class="hn-note">{{ $occ->notes }}</div>@endif
+
+                            <div class="hn-price">Rp {{ number_format($occ?->rent_price ?? $room->monthly_price, 0, ',', '.') }} <small>/ bulan</small></div>
 
                             <div class="hn-actions">
                                 @switch($state)
@@ -107,13 +99,13 @@
                                         @break
                                     @case('reserved')
                                         <button type="button" class="button button-primary button-small" data-edit-occupancy="{{ json_encode($occPayload + ['activate' => true]) }}">Check-in</button>
-                                        <button type="button" class="button button-quiet button-small" data-edit-occupancy="{{ json_encode($occPayload) }}">Ubah</button>
-                                        <form method="POST" action="{{ route('apps.hunian.occupancies.end', $occ) }}" onsubmit="return confirm('Batalkan booking kamar {{ addslashes($room->room_number) }}?')">@csrf @method('PATCH')<button type="submit" class="text-button danger-text">Batalkan</button></form>
+                                        <button type="button" class="button button-quiet button-small" data-log="{{ json_encode(['id' => $occ->id, 'room_number' => $room->room_number, 'name' => $occ->occupant_name]) }}">Log</button>
+                                        <form method="POST" action="{{ route('apps.hunian.occupancies.end', $occ) }}" data-confirm="Batalkan booking kamar {{ $room->room_number }}?">@csrf @method('PATCH')<button type="submit" class="text-button danger-text">Batalkan</button></form>
                                         @break
                                     @case('occupied')
                                         <button type="button" class="button button-primary button-small" data-pay="{{ json_encode(['id' => $occ->id, 'room_number' => $room->room_number, 'rent_price' => $occ->rent_price, 'paid_until_label' => $occ->paid_until?->format('d M Y'), 'paid_until' => $occ->paid_until?->format('Y-m-d'), 'check_in_date' => $occ->check_in_date?->format('Y-m-d'), 'name' => $occ->occupant_name]) }}">Catat bayar</button>
-                                        <button type="button" class="button button-quiet button-small" data-edit-occupancy="{{ json_encode($occPayload) }}">Ubah</button>
-                                        <form method="POST" action="{{ route('apps.hunian.occupancies.end', $occ) }}" onsubmit="return confirm('Check-out {{ addslashes($occ->occupant_name) }} dari kamar {{ addslashes($room->room_number) }}?')">@csrf @method('PATCH')<button type="submit" class="text-button danger-text">Check-out</button></form>
+                                        <button type="button" class="button button-quiet button-small" data-log="{{ json_encode(['id' => $occ->id, 'room_number' => $room->room_number, 'name' => $occ->occupant_name]) }}">Log</button>
+                                        <form method="POST" action="{{ route('apps.hunian.occupancies.end', $occ) }}" data-confirm="Check-out {{ $occ->occupant_name }} dari kamar {{ $room->room_number }}?">@csrf @method('PATCH')<button type="submit" class="text-button danger-text">Check-out</button></form>
                                         @break
                                     @case('maintenance')
                                         <form method="POST" action="{{ route('apps.hunian.maintenance.finish', $room->openMaintenance) }}">@csrf @method('PATCH')<button type="submit" class="button button-primary button-small">Selesai perbaikan</button></form>

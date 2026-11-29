@@ -72,6 +72,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/rooms/{room}/occupancies', [HunianController::class, 'occupy'])->name('.rooms.occupy');
         Route::put('/occupancies/{occupancy}', [HunianController::class, 'updateOccupancy'])->name('.occupancies.update');
         Route::post('/occupancies/{occupancy}/payments', [HunianController::class, 'pay'])->name('.occupancies.pay');
+        Route::get('/occupancies/{occupancy}/payments', [HunianController::class, 'payments'])->name('.occupancies.payments.index');
         Route::patch('/occupancies/{occupancy}/end', [HunianController::class, 'end'])->name('.occupancies.end');
         Route::post('/rooms/{room}/maintenance', [HunianController::class, 'startMaintenance'])->name('.rooms.maintenance.start');
         Route::patch('/maintenance/{maintenance}/finish', [HunianController::class, 'finishMaintenance'])->name('.maintenance.finish');

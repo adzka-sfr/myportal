@@ -55,6 +55,7 @@
                                 'phone' => $tenant->phone,
                                 'ktp_address' => $tenant->ktp_address,
                                 'is_active' => $tenant->is_active,
+                                'username' => $tenant->user?->username,
                                 'email' => $tenant->user?->email,
                                 'has_account' => $tenant->user_id !== null,
                                 'ktp_url' => $tenant->ktp_photo_path ? route('apps.hunian.tenants.ktp', $tenant) : null,
@@ -70,14 +71,14 @@
                                     <span class="hn-empty-text">—</span>
                                 @endif
                             </td>
-                            <td>{{ $tenant->user?->email ?? '—' }}</td>
+                            <td>{{ $tenant->user?->username ?? '—' }}</td>
                             <td><span class="hn-act {{ $tenant->is_active ? 'act-check_in' : 'act-check_out' }}">{{ $tenant->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
                             <td class="align-right">
                                 <div class="row-actions">
                                     <button type="button" class="button button-quiet button-small" data-edit-tenant="{{ json_encode($payload) }}">Ubah</button>
                                     @if($tenant->ktp_photo_path)<a class="text-button" href="{{ route('apps.hunian.tenants.ktp', $tenant) }}" target="_blank" rel="noopener">KTP</a>@endif
-                                    <form method="POST" action="{{ route('apps.hunian.tenants.active', $tenant) }}" onsubmit="return confirm('{{ $tenant->is_active ? 'Nonaktifkan' : 'Aktifkan' }} {{ addslashes($tenant->full_name) }}?')">@csrf @method('PATCH')<button type="submit" class="text-button">{{ $tenant->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button></form>
-                                    <form method="POST" action="{{ route('apps.hunian.tenants.destroy', $tenant) }}" onsubmit="return confirm('Hapus {{ addslashes($tenant->full_name) }} beserta akun loginnya? Tidak dapat dibatalkan.')">@csrf @method('DELETE')<button type="submit" class="text-button danger-text">Hapus</button></form>
+                                    <form method="POST" action="{{ route('apps.hunian.tenants.active', $tenant) }}" data-confirm="{{ $tenant->is_active ? 'Nonaktifkan' : 'Aktifkan' }} {{ $tenant->full_name }}?">@csrf @method('PATCH')<button type="submit" class="text-button">{{ $tenant->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button></form>
+                                    <form method="POST" action="{{ route('apps.hunian.tenants.destroy', $tenant) }}" data-confirm="Hapus {{ $tenant->full_name }} beserta akun loginnya? Tidak dapat dibatalkan.">@csrf @method('DELETE')<button type="submit" class="text-button danger-text">Hapus</button></form>
                                 </div>
                             </td>
                         </tr>
@@ -117,10 +118,12 @@
 
         <fieldset>
             <legend>Akun login (opsional)</legend>
-            <p class="hn-hint" id="tenant-account-hint" style="margin:0 0 10px">Isi email dan kata sandi agar penghuni dapat masuk ke aplikasi Penyewa.</p>
+            <p class="hn-hint" id="tenant-account-hint" style="margin:0 0 10px">Isi username dan kata sandi agar penghuni dapat masuk ke aplikasi Penyewa.</p>
             <div class="form-grid">
-                <label>Email<input type="email" name="email" maxlength="190" autocomplete="off" value="{{ old('email') }}"></label>
-                <label>Kata sandi<input type="password" name="password" minlength="12" maxlength="100" autocomplete="new-password"><span class="hn-hint">Minimal 12 karakter.</span></label>
+                <label>Username<input name="username" minlength="3" maxlength="60" pattern="[A-Za-z0-9._\-]+" autocomplete="off" value="{{ old('username') }}"></label>
+                <label>Email (opsional)<input type="email" name="email" maxlength="190" autocomplete="off" value="{{ old('email') }}"></label>
+                <label>Kata sandi<input type="password" name="password" minlength="8" maxlength="100" autocomplete="new-password"><span class="hn-hint">Minimal 8 karakter.</span></label>
+                <label>PIN (opsional)<input type="password" name="pin" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="off"><span class="hn-hint">4 digit angka, dapat menggantikan kata sandi saat masuk.</span></label>
             </div>
         </fieldset>
 
@@ -154,8 +157,10 @@
         form.nik.value = t ? t.nik : '';
         form.phone.value = t ? t.phone : '';
         form.ktp_address.value = t ? t.ktp_address : '';
+        form.username.value = t && t.username ? t.username : '';
         form.email.value = t && t.email ? t.email : '';
         form.password.value = '';
+        form.pin.value = '';
         document.getElementById('tenant-active').checked = t ? t.is_active : true;
         ktp.value = '';
         ktp.required = !t || !t.ktp_url;
@@ -163,8 +168,8 @@
             ? 'KTP sudah tersimpan (<a href="' + t.ktp_url + '" target="_blank" rel="noopener">lihat</a>). Pilih file baru hanya untuk mengganti.'
             : 'JPG, PNG, atau WebP, maksimal 4 MB. Disimpan privat.';
         accountHint.textContent = t && t.has_account
-            ? 'Akun login sudah terhubung. Kosongkan kata sandi jika tidak ingin mengubahnya.'
-            : 'Isi email dan kata sandi agar penghuni dapat masuk ke aplikasi Penyewa.';
+            ? 'Akun login sudah terhubung. Kosongkan kata sandi atau PIN jika tidak ingin mengubahnya.'
+            : 'Isi username dan kata sandi agar penghuni dapat masuk ke aplikasi Penyewa.';
         dialog.showModal();
     }
 

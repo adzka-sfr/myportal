@@ -25,7 +25,7 @@ php artisan portal:make-superadmin
 php artisan serve
 ```
 
-Buka `http://127.0.0.1:8000` dan masuk memakai akun Superadmin yang baru dibuat. Perintah tersebut meminta nama, email, dan kata sandi tanpa menyimpan kredensial contoh di source control.
+Buka `http://127.0.0.1:8000` dan masuk memakai akun Superadmin yang baru dibuat. Perintah tersebut meminta nama, username, email (opsional), dan kata sandi tanpa menyimpan kredensial contoh di source control.
 
 ## Menyiapkan GitHub
 

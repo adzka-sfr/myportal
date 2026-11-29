@@ -10,6 +10,7 @@ use App\Models\HunianPayment;
 use App\Models\HunianRoom;
 use App\Models\HunianTenant;
 use Closure;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -68,6 +69,7 @@ class HunianController extends Controller
         }
 
         ['occupancy' => $data, 'period' => $period] = $this->validatedOccupancy($request, $room->monthly_price);
+        $data['rent_price'] = $room->monthly_price;
         $resolved = $period ? $this->resolvePeriod($period, $data['check_in_date'], $data['rent_price']) : null;
         if ($resolved) {
             $data['paid_until'] = $resolved['end'];
@@ -115,7 +117,7 @@ class HunianController extends Controller
     {
         abort_unless($occupancy->status === 'active', 404);
         $data = $request->validate(
-            ['period_start' => ['required', 'date'], '_dialog' => ['nullable', 'string'], '_target' => ['nullable', 'integer']]
+            ['period_start' => array_filter(['required', 'date', $occupancy->paid_until ? 'after_or_equal:' . $occupancy->paid_until->toDateString() : null]), '_dialog' => ['nullable', 'string'], '_target' => ['nullable', 'integer']]
                 + $this->periodRules($request, 'period_start'),
             [],
             $this->periodAttributes() + ['period_start' => 'mulai dari tanggal'],
@@ -133,6 +135,22 @@ class HunianController extends Controller
         });
 
         return redirect()->route('apps.hunian')->with('status', "Pembayaran kamar {$room->room_number} dicatat, menunggu verifikasi.");
+    }
+
+    /** Riwayat pembayaran satu masa tinggal untuk modal log di kartu kamar. */
+    public function payments(HunianOccupancy $occupancy): JsonResponse
+    {
+        $rows = HunianPayment::query()->where('occupancy_id', $occupancy->id)->latest('id')->get()->map(fn(HunianPayment $p) => [
+            'created_at' => $p->created_at?->format('d M Y H:i'),
+            'period' => $p->periodLabel(),
+            'start' => $p->period_start->format('d M Y'),
+            'end' => $p->period_end->format('d M Y'),
+            'amount' => $p->amount,
+            'discount' => $p->discount,
+            'status' => $p->status,
+        ]);
+
+        return response()->json(['payments' => $rows]);
     }
 
     public function end(HunianOccupancy $occupancy): RedirectResponse
@@ -239,7 +257,7 @@ class HunianController extends Controller
                 'occupant_name' => $tenant->full_name,
                 'occupant_phone' => $tenant->phone,
             ] : []),
-            'period' => $needsPeriod ? Arr::only($data, ['period_type', 'period_qty', 'period_end', 'amount']) : null,
+            'period' => $needsPeriod ? Arr::only($data, ['period_type', 'period_qty', 'period_end', 'discount']) : null,
         ];
     }
 
@@ -253,7 +271,7 @@ class HunianController extends Controller
             'period_end' => $custom
                 ? array_filter(['required', 'date', $request->filled($startField) ? "after_or_equal:{$startField}" : null])
                 : ['nullable', 'date'],
-            'amount' => ['nullable', 'integer', 'min:0', 'max:999999999999'],
+            'discount' => ['nullable', 'integer', 'min:0', 'max:999999999999'],
             'proof' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ];
     }
@@ -264,29 +282,34 @@ class HunianController extends Controller
             'period_type' => 'periode',
             'period_qty' => 'jumlah periode',
             'period_end' => 'tanggal keluar',
-            'amount' => 'nominal',
+            'discount' => 'potongan',
             'proof' => 'bukti pembayaran',
         ];
     }
 
-    /** Hitung rentang dan nominal; melempar error validasi bila nominal tidak bisa ditentukan. */
+    /** Hitung rentang dan nominal tagihan (setelah potongan). */
     private function resolvePeriod(array $data, string $start, int $monthlyRent): array
     {
         $type = $data['period_type'];
         $qty = $type === 'custom' ? null : (int) $data['period_qty'];
         $startDate = Carbon::parse($start)->startOfDay();
-        $amount = isset($data['amount']) ? (int) $data['amount'] : HunianPayment::defaultAmount($type, $qty, $monthlyRent);
+        $endDate = HunianPayment::periodEnd($type, $qty, $startDate, $data['period_end'] ?? null);
+        $discount = (int) ($data['discount'] ?? 0);
+        $total = HunianPayment::defaultAmount($type, $qty, $monthlyRent, (int) $startDate->diffInDays($endDate));
 
-        if ($amount === null) {
-            throw ValidationException::withMessages(['amount' => 'Nominal wajib diisi untuk periode ini.']);
+        if ($discount > $total) {
+            throw ValidationException::withMessages(['discount' => 'Potongan tidak boleh melebihi total tagihan.']);
         }
+
+        $amount = $total - $discount;
 
         return [
             'type' => $type,
             'qty' => $qty,
             'start' => $startDate,
-            'end' => HunianPayment::periodEnd($type, $qty, $startDate, $data['period_end'] ?? null),
+            'end' => $endDate,
             'amount' => $amount,
+            'discount' => $discount,
         ];
     }
 
@@ -317,13 +340,14 @@ class HunianController extends Controller
             'period_start' => $resolved['start'],
             'period_end' => $resolved['end'],
             'amount' => $resolved['amount'],
+            'discount' => $resolved['discount'],
             'proof_path' => $proofPath,
             'status' => 'pending',
         ]);
 
         HunianLog::record(
             'payment',
-            "Pembayaran {$payment->periodLabel()} ({$payment->period_start->format('d M Y')} s.d. {$payment->period_end->format('d M Y')}), menunggu verifikasi.",
+            "Pembayaran {$payment->periodLabel()} ({$payment->period_start->format('d M Y')} s.d. {$payment->period_end->format('d M Y')}), menunggu verifikasi." . ($payment->discount > 0 ? ' Potongan Rp ' . number_format($payment->discount, 0, ',', '.') . '.' : ''),
             $room,
             $occupancy->occupant_name,
             $payment->amount,
