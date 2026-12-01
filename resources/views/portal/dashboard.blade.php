@@ -25,13 +25,11 @@
 @if($applications->isEmpty())
     <div class="empty-state"><div class="empty-icon">⌁</div><h3>Belum ada aplikasi yang diberikan</h3><p>Hubungi Superadmin untuk meminta akses.</p></div>
 @else
-    <div class="app-grid">
+    <div class="app-grid app-launcher-grid">
         @foreach($applications as $app)
-            <a class="app-card" href="{{ route($app['route']) }}">
-                <div class="app-card-top"><span class="app-icon app-icon-{{ $app['slug'] }}">{{ $app['icon'] }}</span><span class="card-arrow" aria-hidden="true">↗</span></div>
-                <h3>{{ $app['name'] }}</h3><p>{{ $app['description'] }}</p>
-                <div class="feature-tags">@foreach($app['features'] as $feature => $definition)@if(auth()->user()->canUseFeature($app['slug'], $feature))<span>{{ $definition['name'] }}</span>@endif @endforeach</div>
-                <span class="card-link">Buka aplikasi <span aria-hidden="true">→</span></span>
+            <a class="app-card app-launcher" href="{{ route($app['route']) }}">
+                <span class="app-icon app-icon-{{ $app['slug'] }}" aria-hidden="true">{{ $app['icon'] }}</span>
+                <h3>{{ $app['name'] }}</h3>
             </a>
         @endforeach
     </div>

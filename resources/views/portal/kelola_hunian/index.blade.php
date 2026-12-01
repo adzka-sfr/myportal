@@ -63,7 +63,7 @@
                             <div class="hn-room-head">
                                 <div>
                                     <span class="hn-number">{{ $room->room_number }}</span>
-                                    @if($room->room_type)<span class="hn-type">{{ $room->room_type }}</span>@endif
+                                    <span class="hn-type">{{ $room->room_type ?: "\u{00A0}" }}</span>
                                 </div>
                                 <span class="hn-badge">{{ $state === 'occupied' && $days !== null ? ($days < 0 ? 'Terlambat ' . abs($days) : $days) . ' Hari' : $statuses[$state] }}</span>
                             </div>

@@ -31,17 +31,17 @@
 .st-occupied .hn-badge{background:#f3e4d3;color:#814329}
 .st-reserved .hn-badge{background:#e2eaf4;color:#3d5f87}
 .st-maintenance .hn-badge{background:#f6eecb;color:#7d6410}
-.hn-occupant{display:flex;flex-direction:column;gap:2px;font-size:.88rem;min-height:44px}
+.hn-occupant{display:flex;flex-direction:column;gap:2px;font-size:.88rem;line-height:1.4;padding-bottom:10px;min-height:calc(.95rem*1.4 + 3*.8rem*1.4 + 6px + 10px)}
 .hn-occupant strong{font-size:.95rem}
 .hn-occupant small,.hn-empty-text{color:var(--muted);font-size:.8rem}
 .hn-pay{display:inline-block;font-size:.76rem;font-weight:700;border-radius:8px;padding:4px 9px;align-self:flex-start}
 .hn-pay.ok{background:#e3f1e9;color:#2f6a49}
 .hn-pay.soon{background:#f6eecb;color:#7d6410}
 .hn-pay.overdue{background:#f9dcd6;color:#b4321f}
-.hn-facilities{margin:0;padding-left:18px;font-size:.8rem;color:var(--ink-2)}
+.hn-facilities{margin:0;padding:10px 0 0 18px;border-top:1px solid var(--line);font-size:.8rem;color:var(--ink-2)}
 .hn-tags{display:flex;flex-wrap:wrap;gap:5px}
 .hn-tags span{font-size:.7rem;background:var(--mint);color:var(--ink-2);border-radius:6px;padding:3px 7px}
-.hn-price{margin-top:auto;font-weight:700;color:var(--ink);font-size:.92rem}
+.hn-price{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-weight:700;color:var(--ink);font-size:.92rem}
 .hn-price small{font-weight:500;color:var(--muted)}
 .hn-note{font-size:.78rem;color:var(--ink-2);background:var(--paper);border-radius:8px;padding:6px 8px}
 .hn-actions{display:flex;gap:6px;align-items:center;padding-top:10px;border-top:1px solid var(--line);flex-wrap:wrap}

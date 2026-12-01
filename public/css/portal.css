@@ -23,5 +23,13 @@
 .confirm-dialog-actions button{min-width:88px}
 @media(max-width:480px){.confirm-dialog-content{padding:20px}.confirm-dialog-actions button{flex:1}}
 
+/* Minimal application launcher on the portal dashboard */
+.app-launcher-grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px}
+.app-card.app-launcher{min-height:0;padding:16px 10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:11px;text-align:center;background:transparent;border:1px solid transparent;border-radius:12px;box-shadow:none;text-decoration:none;transition:background .18s ease,border-color .18s ease}
+.app-card.app-launcher:hover{transform:none;background:rgba(255,253,249,.7);border-color:var(--line);box-shadow:none}
+.app-launcher .app-icon{width:58px;height:58px;flex:none;font-size:1.75rem}
+.app-launcher h3{margin:0;font-size:.92rem;line-height:1.35}
+@media(max-width:620px){.app-launcher-grid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:4px}.app-card.app-launcher{padding:14px 6px;min-height:0}.app-launcher .app-icon{width:52px;height:52px}}
+
 /* ATARA brand refinements */
 .brand{gap:11px;font-family:Manrope,'DM Sans',sans-serif;font-weight:700;letter-spacing:.22em}.brand-mark{border-radius:0;background:none}.brand span:last-child{color:var(--ink)}.topnav a:hover,.topnav a.active{border-bottom-color:var(--green)}.hero{background:linear-gradient(120deg,#f1e2d1 0%,#f7eee4 68%,#ead8c4 100%)}.hero-orbit{border-color:rgba(166,90,58,.22);color:var(--green)}.hero-orbit:before,.hero-orbit:after{border-color:rgba(166,90,58,.2)}.hero-orbit img{width:140px;height:auto}.admin-banner{background:#3a0b08}.page-loader-text{color:#3a0b08!important;letter-spacing:.22em;text-transform:uppercase}.page-loader-text span{color:#a65a3a!important}
