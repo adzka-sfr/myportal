@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Apps\CurrencyController;
 use App\Http\Controllers\Apps\DiscountController;
 use App\Http\Controllers\Apps\ElectricityController;
 use App\Http\Controllers\Apps\FuelController;
@@ -54,6 +55,11 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/', [FuelController::class, 'index'])->name('');
         Route::post('/calculate', [FuelController::class, 'calculate'])->middleware('feature:fuel,trip_cost')->name('.calculate');
         Route::post('/compare', [FuelController::class, 'compare'])->middleware('feature:fuel,compare_vehicles')->name('.compare');
+    });
+
+    Route::prefix('apps/currency')->name('apps.currency')->middleware('application:currency')->group(function () {
+        Route::get('/', [CurrencyController::class, 'index'])->name('');
+        Route::post('/convert', [CurrencyController::class, 'convert'])->middleware('feature:currency,convert')->name('.convert');
     });
 
     Route::prefix('apps/shopping')->name('apps.shopping')->middleware('application:shopping')->group(function () {

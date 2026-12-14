@@ -42,6 +42,16 @@ return [
                 'compare_vehicles' => ['name' => 'Bandingkan kendaraan', 'description' => 'Bandingkan biaya dua kendaraan untuk rute yang sama.'],
             ],
         ],
+        'currency' => [
+            'name' => 'Kurs Mata Uang',
+            'description' => 'Konversi dan pantau nilai tukar mata uang terbaru.',
+            'icon' => '⇄',
+            'route' => 'apps.currency',
+            'features' => [
+                'convert' => ['name' => 'Konversi mata uang', 'description' => 'Hitung nilai tukar antar mata uang.'],
+                'rates' => ['name' => 'Daftar kurs', 'description' => 'Lihat kurs mata uang populer.'],
+            ],
+        ],
         'hunian' => [
             'name' => 'Kelola Hunian',
             'description' => 'Pantau kondisi setiap kamar, penghuni, dan masa sewa secara visual.',

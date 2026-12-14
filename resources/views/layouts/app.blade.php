@@ -7,6 +7,7 @@
     <title>{{ $title ?? 'ATARA' }} · ATARA</title>
     <meta name="theme-color" content="#3A0B08">
     <link rel="icon" type="image/svg+xml" href="{{ asset('branding/atara-mark.svg') }}">
+    @stack('styles')
     <link rel="stylesheet" href="{{ asset('css/portal.css') }}">
 </head>
 <body>
@@ -125,5 +126,6 @@
             });
         })();
     </script>
+    @stack('scripts')
 </body>
 </html>
