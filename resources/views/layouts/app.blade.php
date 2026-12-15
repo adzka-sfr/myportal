@@ -29,6 +29,7 @@
     </header>
 
     <main class="page-shell {{ auth()->check() ? '' : 'page-shell-auth' }}">
+        @if(session('notice'))<div class="notice notice-info" role="status">{{ session('notice') }}</div>@endif
         @if(session('status'))<div class="notice notice-success" role="status">{{ session('status') }}</div>@endif
         @if($errors->any())
             <div class="notice notice-error" role="alert"><strong>Periksa kembali isianmu.</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
