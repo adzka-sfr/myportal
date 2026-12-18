@@ -15,6 +15,7 @@ use App\Http\Controllers\Apps\HunianTicketController;
 use App\Http\Controllers\Apps\PenyewaController;
 use App\Http\Controllers\Apps\PenyewaTicketController;
 use App\Http\Controllers\Apps\ShoppingController;
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PortalController;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +30,10 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [PortalController::class, 'dashboard'])->name('dashboard');
+
+    // Ubah kata sandi akun sendiri, untuk semua peran.
+    Route::get('/akun/kata-sandi', [AccountController::class, 'editPassword'])->name('account.password');
+    Route::put('/akun/kata-sandi', [AccountController::class, 'updatePassword'])->middleware('throttle:account-password')->name('account.password.update');
 
     Route::prefix('admin')->name('admin.')->middleware('superadmin')->group(function () {
         Route::get('/users', [UserController::class, 'index'])->name('users.index');

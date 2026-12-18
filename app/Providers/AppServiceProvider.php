@@ -27,5 +27,6 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('hunian-chat', fn(Request $request) => Limit::perMinute(30)->by($by($request)));
         RateLimiter::for('hunian-ticket', fn(Request $request) => Limit::perMinute(10)->by($by($request)));
         RateLimiter::for('hunian-password', fn(Request $request) => Limit::perMinute(5)->by($by($request)));
+        RateLimiter::for('account-password', fn(Request $request) => Limit::perMinute(5)->by($by($request)));
     }
 }

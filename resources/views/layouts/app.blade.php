@@ -23,6 +23,7 @@
             <div class="account-menu">
                 <span class="account-name">{{ auth()->user()->name }}</span>
                 @if(auth()->user()->is_superadmin)<span class="role-pill">Superadmin</span>@endif
+                <a @class(['button button-quiet button-small account-password-link', 'is-active' => request()->routeIs('account.password')]) href="{{ route('account.password') }}" title="Ubah kata sandi">Kata sandi</a>
                 <form method="POST" action="{{ route('logout') }}">@csrf<button class="button button-quiet button-small" type="submit">Keluar</button></form>
             </div>
         @endauth
